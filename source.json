@@ -9,6 +9,7 @@
   "wallpaper_repo": "git@github.com:FirstIntegral/starship-theme.git",
   "default_agent": "cursor-agent",
   "opencode_theme": "system-glass",
+  "monitor_mode": "highrr",
   "pack_repo": "git@github.com:FirstIntegral/omarchy-dots.git",
   "plugins": [
     { "id": "brwsk.vigil", "url": "git@github.com:FirstIntegral/Vigil.git" }

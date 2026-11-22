@@ -12,7 +12,7 @@ You are on the **destination** Omarchy box. This is a config pack, not a softwar
 
 ### Hard rules
 
-- Do **not** copy `hypr/monitors.lua` onto this machine. It is not in the pack. Configure monitors locally (`Super+Space` → Setup → Monitors, or edit `~/.config/hypr/monitors.lua` for **this** hardware).
+- Do **not** copy `hypr/monitors.lua` onto this machine. It is not in the pack. Layout, scale, and named outputs stay local (`Super+Space` → Setup → Monitors, or edit `~/.config/hypr/monitors.lua` for **this** hardware). The one exception: apply and sync set the **catch-all** rule's `mode` (`output = ""`) to `source.json` `monitor_mode` (currently `highrr`, each monitor's highest refresh rate).
 - Do **not** write `/usr/share/omarchy/` (package-owned; next `omarchy update` wipes it).
 - Do **not** rsync or copy all of `~/.config` or `$HOME`.
 - Do **not** copy `~/.config/opencode/opencode.jsonc`, `cli.json`, `tui.json`, or `plugins/`. The pack installs `opencode/themes/system-glass.json` and pins the theme name. Other OpenCode keys stay on the machine.
@@ -47,9 +47,10 @@ cd ~/Projects/omarchy-dots
 1. Refuse root, refuse missing `omarchy`, refuse if `hypr/monitors.lua` is in the pack.
 2. Warn on Omarchy version mismatch vs `source.json`. Same major 4.x continues; other majors abort.
 3. Copy overwritten files to `~/.config/omarchy-dots-backup.<timestamp>/`.
-4. Install the files in the table below. Never touches `monitors.lua`, plugins, or agentic-OpenTabletDriver (including `~/.config/OpenTabletDriver/`).
-5. `OMARCHY_THEME_SKIP_BACKGROUND=1 omarchy theme set` of the theme named in `source.json` (currently **Starship**) and `omarchy font set` of the font named there (currently JetBrainsMono Nerd Font). Theme set normally **rotates** the wallpaper; the skip stops that. If the live background's filename is not the one in `source.json`, apply then runs `omarchy theme bg set` on the resolved file. A missing custom theme is copied from `~/Projects/starship-theme` when that checkout exists. Apply does not clone it, and it does not fall back to another theme.
-6. `hyprctl reload` (if Hyprland is running) then `hyprctl configerrors`.
+4. Install the files in the table below. Never touches plugins or agentic-OpenTabletDriver (including `~/.config/OpenTabletDriver/`).
+5. Back up `~/.config/hypr/monitors.lua`, then set the `mode` of each active catch-all rule (`hl.monitor({ output = "", … })`) to `source.json` `monitor_mode` (currently `highrr`). Nothing else in that file changes. Rules for a named output (`DP-1`, `eDP-1`, …) are left alone, so one display can still be pinned by hand. No catch-all rule, or no file: a note, no write.
+6. `OMARCHY_THEME_SKIP_BACKGROUND=1 omarchy theme set` of the theme named in `source.json` (currently **Starship**) and `omarchy font set` of the font named there (currently JetBrainsMono Nerd Font). Theme set normally **rotates** the wallpaper; the skip stops that. If the live background's filename is not the one in `source.json`, apply then runs `omarchy theme bg set` on the resolved file. A missing custom theme is copied from `~/Projects/starship-theme` when that checkout exists. Apply does not clone it, and it does not fall back to another theme.
+7. `hyprctl reload` (if Hyprland is running) then `hyprctl configerrors`.
 
 ### Boot sync
 
@@ -64,7 +65,7 @@ It fetches `origin/main` (validated remote, BatchMode, ff-only), pulls if behind
 - **missing / incoming** (pack moved, live untouched, or first run) → runs `./apply.sh`
 - **local edit** (pack unchanged, live edited) or **both changed** → the pack still wins. `./apply.sh` replaces those live files. Each overwritten file is backed up under `~/.config/omarchy-dots-backup.<timestamp>/` first.
 
-Wallpaper-only drift does **not** run apply (that would theme-set); it re-pins with `omarchy theme bg set`. A live file that also differs does not take that shortcut. The pack repo itself is never pulled over local commits, a dirty tree, or a divergence.
+Wallpaper-only drift does **not** run apply (that would theme-set); it re-pins with `omarchy theme bg set`. The OpenCode theme name and the catch-all monitor mode are pins too: sync fixes them without apply. A monitor pin first copies `monitors.lua` to `~/.config/omarchy-dots-backup.<timestamp>/hypr/`. A live file that also differs does not take that shortcut. The pack repo itself is never pulled over local commits, a dirty tree, or a divergence.
 
 Login also runs `repin-wallpaper` from `post-boot` (about two seconds after Hyprland starts) and again after every `theme set` of the packed theme. That re-pin does not need GitHub. It no-ops when the pinned file cannot be resolved, and when the live background already has that filename.
 
@@ -74,7 +75,7 @@ Exit codes: `0` in sync / applied · `1` fetch failed · `2` local commits ahead
 
 ### After apply
 
-1. Set monitors on **this** machine. Do not copy another box's `monitors.lua`.
+1. Monitors already run at their highest refresh rate (`highrr`). Set layout or scale on **this** machine if needed. Do not copy another box's `monitors.lua`. `highrr` ranks refresh rate first: a dual-mode display (say 4K@240 and 1080p@480) drops to the lower resolution. Pin that output by name in `monitors.lua` to keep the higher one.
 2. Fingerprint reader? `omarchy setup security fingerprint` — do not copy PAM files.
 3. Confirm: `omarchy theme current`, `hyprctl configerrors`. Plugins are unchanged.
 
@@ -107,12 +108,12 @@ Chromium pins `--password-store=basic` because a corrupted gnome-keyring (this b
 
 `MACHINE.md` + `packages/` document **what is installed on the source machine and why**:
 app map with install quirks, and regenerated package lists. Per-machine like
-`monitors.lua`. `apply.sh` and `sync.sh` never touch these files — they are
+`monitors.lua` layout. `apply.sh` and `sync.sh` never touch these files — they are
 documentation, not pack content.
 
 ## What stays out
 
-- `hypr/monitors.lua` — per machine
+- `hypr/monitors.lua` — per machine (only the catch-all `mode` is pinned)
 - `~/.config/omarchy/plugins/` — Vigil, tray, anything else
 - agentic-OpenTabletDriver — fork daemon, settings in `~/.config/OpenTabletDriver/`, systemd drop-in on the `opentabletdriver` user unit. Do not install stock OpenTabletDriver.
 - Chromium profiles, tokens, fcitx (the one Chromium file in the pack is `chromium-flags.conf`)

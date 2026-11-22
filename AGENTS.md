@@ -13,7 +13,7 @@ This is not a software project to extend. The AI handoff is `session_compact.md`
 
 ## Hard rules (also in README.md)
 
-- Do **not** copy `hypr/monitors.lua`. Configure monitors on this machine.
+- Do **not** copy `hypr/monitors.lua`. Configure monitors on this machine. Apply and sync rewrite only the catch-all rule's `mode` (`source.json` `monitor_mode`, `highrr`).
 - Do **not** write `/usr/share/omarchy/`.
 - Do **not** rsync all of `~/.config` or `$HOME`.
 - Do **not** copy `~/.config/opencode/opencode.jsonc`, `cli.json`, `tui.json`, or `plugins/`. The glass theme lands only via `./apply.sh` (`opencode/themes/system-glass.json` plus the theme-name pin).

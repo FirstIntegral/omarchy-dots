@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Apply this Omarchy config pack to the current user on this machine.
-# Playbook: README.md. Never writes /usr/share/omarchy or hypr/monitors.lua.
+# Playbook: README.md. Never writes /usr/share/omarchy. In hypr/monitors.lua it
+# rewrites only the catch-all rule's mode (source.json monitor_mode).
 # Installs the packed bar layout (omarchy/shell.json). Does not install
 # plugins, does not touch agentic-OpenTabletDriver or ~/.config/OpenTabletDriver.
 
@@ -12,6 +13,8 @@ DOTS_ROOT="$ROOT"
 . "$ROOT/omarchy/wallpaper.sh"
 # shellcheck disable=SC1091
 . "$ROOT/omarchy/opencode-theme.sh"
+# shellcheck disable=SC1091
+. "$ROOT/omarchy/monitor-mode.sh"
 DRY_RUN=0
 SKIP_THEME=0
 BACKUP_ROOT=""
@@ -54,6 +57,7 @@ for req in \
   "$ROOT/omarchy/hooks/heal-keyring" \
   "$ROOT/omarchy/wallpaper.sh" \
   "$ROOT/omarchy/opencode-theme.sh" \
+  "$ROOT/omarchy/monitor-mode.sh" \
   "$ROOT/local-bin/omarchy-screensaver" \
   "$ROOT/source.json"
 do
@@ -88,6 +92,7 @@ THEME_REPO="$(dots_json_get theme_repo)"
 THEME_SLUG="$(dots_theme_slug "$THEME")"
 WALLPAPER_FILE="$(dots_resolve_wallpaper "$WALLPAPER" "$THEME_SLUG" || true)"
 OC_THEME="$(dots_json_get opencode_theme)"
+MONITOR_MODE="$(dots_json_get monitor_mode)"
 [ -n "$THEME" ] || die "source.json has no theme"
 [ -n "$OC_THEME" ] || die "source.json has no opencode_theme"
 [ -f "$ROOT/opencode/themes/${OC_THEME}.json" ] || die "pack incomplete: missing opencode/themes/${OC_THEME}.json"
@@ -125,7 +130,13 @@ install_file() {
 plan() {
   log "Plan:"
   log "  backup overwritten files under ~/.config/omarchy-dots-backup.<timestamp>/"
-  log "  never touch ~/.config/hypr/monitors.lua"
+  if [[ -n $MONITOR_MODE ]]; then
+    log "  ~/.config/hypr/monitors.lua: set the catch-all rule's mode to ${MONITOR_MODE}; nothing else"
+    mon_drift="$(dots_monitor_mode_drift)"
+    log "    now: ${mon_drift:-already ${MONITOR_MODE}}"
+  else
+    log "  never touch ~/.config/hypr/monitors.lua (no monitor_mode in source.json)"
+  fi
   log "  never touch /usr/share/omarchy/"
   log "  never touch ~/.config/omarchy/plugins/"
   log "  never touch ~/.config/OpenTabletDriver/ (agentic-OpenTabletDriver)"
@@ -168,10 +179,13 @@ log "Backup: $BACKUP_ROOT"
 
 mkdir -p "$HYPR_DIR" "$OMARCHY_DIR/defaults" "$LOCAL_BIN_DIR"
 
-# Never overwrite monitors.lua — backup it only as a snapshot of current, then leave it.
+# Never replace monitors.lua. Layout, scale, and named outputs are this
+# machine's. Back it up, then pin only the catch-all rule's mode.
 if [[ -e $HYPR_DIR/monitors.lua || -L $HYPR_DIR/monitors.lua ]]; then
-  backup_if_exists "$HYPR_DIR/monitors.lua" "hypr/monitors.lua.untouched"
-  log "Left ~/.config/hypr/monitors.lua in place (machine-specific)."
+  backup_if_exists "$HYPR_DIR/monitors.lua" "hypr/monitors.lua"
+fi
+if [[ -n $MONITOR_MODE ]]; then
+  dots_pin_monitor_mode "$MONITOR_MODE" || warn "monitor mode pin failed"
 fi
 
 for pair in "${copy_files[@]}"; do
@@ -275,7 +289,7 @@ fi
 
 log ""
 log "DONE. Next:"
-log "  1. Set monitors on THIS machine (Super+Space → Setup → Monitors). Do not copy another box's monitors.lua."
+log "  1. Monitors run at their highest refresh rate (catch-all mode ${MONITOR_MODE:-unset}). Pin a named output in monitors.lua only if that is wrong here."
 log "  2. Fingerprint reader?  omarchy setup security fingerprint"
 log "  3. Plugins (Vigil, tray) and agentic-OpenTabletDriver are not this pack."
 log "  4. Agents brain is separate: clone FirstIntegral/1config to ~/.agents && bash ~/.agents/setup.sh"

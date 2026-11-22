@@ -11,6 +11,8 @@
 #      the re-exec a pull that changes the drift list finishes on the old list.
 #   3. drift-check pack files vs ~/.config targets
 #   4. drift → ./apply.sh (hypr + theme/font + default wallpaper + OpenCode glass theme)
+#      A pin-only drift (wallpaper, OpenCode theme name, monitor mode) is fixed
+#      without apply.
 #
 # Does not touch plugins or agentic-OpenTabletDriver.
 #
@@ -30,6 +32,8 @@ DOTS_ROOT="$ROOT"
 . "$ROOT/omarchy/wallpaper.sh"
 # shellcheck disable=SC1091
 . "$ROOT/omarchy/opencode-theme.sh"
+# shellcheck disable=SC1091
+. "$ROOT/omarchy/monitor-mode.sh"
 REMOTE_HTTPS="https://github.com/FirstIntegral/omarchy-dots.git"
 REMOTE_SSH="git@github.com:FirstIntegral/omarchy-dots.git"
 BRANCH="main"
@@ -191,11 +195,19 @@ if [ -n "$oc_theme" ]; then
   oc_theme_drift="$(dots_opencode_theme_drift)"
 fi
 
+# Catch-all monitor mode is a one-value pin inside a machine-local file.
+monitor_mode="$(dots_json_get monitor_mode)"
+mon_drift=""
+if [ -n "$monitor_mode" ]; then
+  mon_drift="$(dots_monitor_mode_drift)"
+fi
+
 file_drift=0
 { [ ${#missing[@]} -gt 0 ] || [ ${#incoming[@]} -gt 0 ]; } && file_drift=1
 
 if [ "$file_drift" -eq 0 ] && [ ${#localedits[@]} -eq 0 ] && [ ${#bothchanged[@]} -eq 0 ] \
-   && [ -z "$theme_drift" ] && [ "$wall_drift" -eq 0 ] && [ -z "$oc_theme_drift" ]; then
+   && [ -z "$theme_drift" ] && [ "$wall_drift" -eq 0 ] && [ -z "$oc_theme_drift" ] \
+   && [ -z "$mon_drift" ]; then
   echo "dots-sync: config in sync with origin/$BRANCH"
   exit 0
 fi
@@ -208,6 +220,7 @@ echo "dots-sync: drift detected:"
 [ -n "$theme_drift" ] && echo "  - $theme_drift"
 [ "$wall_drift" -eq 1 ] && echo "  - wallpaper"
 [ -n "$oc_theme_drift" ] && echo "  - opencode theme ($oc_theme_drift)"
+[ -n "$mon_drift" ] && echo "  - monitor mode ($mon_drift)"
 
 # The pack is what every machine should match. A live file that drifted
 # (edited here, or moved on both sides) is replaced by apply.sh, which
@@ -217,12 +230,13 @@ if [ ${#localedits[@]} -gt 0 ] || [ ${#bothchanged[@]} -gt 0 ]; then
   echo "dots-sync: pack wins — live files that differ will be replaced"
 fi
 
-# Wallpaper and the OpenCode theme name are pins, not whole-file copies.
+# Wallpaper, the OpenCode theme name, and the monitor mode are pins, not
+# whole-file copies.
 # Fix them without apply — `omarchy theme set` rotates the background even
 # when the theme name is already correct.
 if [ "$file_drift" -eq 0 ] && [ ${#localedits[@]} -eq 0 ] && [ ${#bothchanged[@]} -eq 0 ] \
    && [ -z "$theme_drift" ] \
-   && { [ "$wall_drift" -eq 1 ] || [ -n "$oc_theme_drift" ]; }; then
+   && { [ "$wall_drift" -eq 1 ] || [ -n "$oc_theme_drift" ] || [ -n "$mon_drift" ]; }; then
   if [ "$wall_drift" -eq 1 ]; then
     echo "dots-sync: re-pinning wallpaper $wallpaper (no theme set)"
     if ! omarchy theme bg set "$wall_file"; then
@@ -236,6 +250,19 @@ if [ "$file_drift" -eq 0 ] && [ ${#localedits[@]} -eq 0 ] && [ ${#bothchanged[@]
     if ! dots_pin_opencode_theme "$oc_theme"; then
       echo "dots-sync: OpenCode theme pin failed" >&2
       exit 4
+    fi
+  fi
+  if [ -n "$mon_drift" ]; then
+    echo "dots-sync: pinning catch-all monitor mode $monitor_mode"
+    mon_backup="$HOME_CONFIG/omarchy-dots-backup.$(date +%Y%m%d-%H%M%S)/hypr"
+    mkdir -p "$mon_backup" && cp -a "$HOME_CONFIG/hypr/monitors.lua" "$mon_backup/monitors.lua"
+    if ! dots_pin_monitor_mode "$monitor_mode"; then
+      echo "dots-sync: monitor mode pin failed" >&2
+      exit 4
+    fi
+    # Hyprland reloads on save; reload anyway so configerrors is current.
+    if [ -n "${HYPRLAND_INSTANCE_SIGNATURE:-}" ] && command -v hyprctl >/dev/null; then
+      hyprctl reload >/dev/null || echo "dots-sync: hyprctl reload failed" >&2
     fi
   fi
   exit 0

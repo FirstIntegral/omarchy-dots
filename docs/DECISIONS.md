@@ -1,5 +1,14 @@
 # Decisions & Rationale (ADRs)
 
+## 2026-11-22 Every machine runs its monitors at the highest refresh rate
+
+- This box showed 60 Hz on a 300 Hz panel. `monitors.lua` had Omarchy's catch-all rule, `mode = "preferred"`, and the panel's EDID marks 60 Hz as preferred.
+- Hyprland's `highrr` mode picks each monitor's highest refresh rate. With it, the catch-all rule ran `2560x1440@300` here, and the same line suits any other panel.
+- `source.json` `monitor_mode` is `highrr`. `omarchy/monitor-mode.sh` rewrites only `mode` on active `hl.monitor` rules whose `output` is `""`. `apply.sh` backs `monitors.lua` up and pins it. Login `sync.sh` treats a different catch-all mode as pin-only drift: it backs up, pins, reloads, and does not run apply.
+- Narrows 2026-09-05 "Machine-specific files stay off the remote". `monitors.lua` still does not ship. Layout, scale, and named-output rules stay per machine, and a named rule still overrides the catch-all.
+- `highrr` ranks refresh rate before resolution. A dual-mode display (for example 4K@240 and 1080p@480) drops to the lower resolution. Fix: pin that output by name.
+- Rejected: packing a catch-all rule in `hypr/hyprland.lua` (it would load after `monitors.lua` and overwrite each machine's scale). Rejected: a README step only (the other machine would stay at 60 Hz until someone read it). Rejected: pinning `DP-1@300` (wrong for any other panel or port).
+
 ## 2026-11-11 Elsewhen temperatures are Celsius
 
 - The world clock is stock `omarchy.elsewhen` in `centerEnd`. Its `units` key was absent, so the panel followed the system locale and showed °F.
