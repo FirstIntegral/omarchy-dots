@@ -88,7 +88,7 @@ Exit codes: `0` in sync / applied · `1` fetch failed · `2` local commits ahead
 | `hypr/input.lua` | `~/.config/hypr/input.lua` (pointer sensitivity; Hyprland ignores the G930L kernel HID so agentic-OpenTabletDriver can own the pen) |
 | `chromium/chromium-flags.conf` | `~/.config/chromium-flags.conf` (pins `--password-store=basic` and `--no-default-browser-check`) |
 | `omarchy/defaults/agent` | `~/.config/omarchy/defaults/agent` (`cursor-agent`) |
-| `omarchy/shell.json` | `~/.config/omarchy/shell.json` (bar layout, idle; left section is workspaces only, no `omarchy.menu` logo; right side starts with `firstintegral.phone`) |
+| `omarchy/shell.json` | `~/.config/omarchy/shell.json` (bar layout, idle, dock turned off; left section is workspaces only, no `omarchy.menu` logo; right side starts with `firstintegral.phone`) |
 | `local-bin/omarchy-screensaver` | `~/.local/bin/omarchy-screensaver` (matrix-only screensaver) |
 | `omarchy/hooks/repin-wallpaper` | `~/.config/omarchy/hooks/theme-set.d/repin-wallpaper` and `post-boot.d/repin-wallpaper` |
 | `omarchy/hooks/heal-keyring` | `~/.config/omarchy/hooks/post-boot.d/heal-keyring` (fixes a broken Secret Service default keyring at every login; also runs once during apply) |

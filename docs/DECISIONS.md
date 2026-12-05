@@ -227,3 +227,9 @@
 - `repin-wallpaper` now keeps one catalog symlink, the file named in `source.json` (`28-jade-bamboo-path.jpg`), and deletes the other symlinks in `~/.config/omarchy/backgrounds/osaka-jade/` whose target is inside `~/Projects/omarchy-wallpapers/backgrounds/`. Real files and links that point elsewhere stay. Other themes are not given the default.
 - Supersedes the 2026-09-22 line that the config directory holds the catalog so `omarchy theme bg next` can see the whole set. The live pin is unchanged.
 - Rejected: copying the JPEG into the theme. Rejected: adding the default onto every theme's list. Rejected: leaving the trim only as a one-time `rm` on this machine (the next install or a fresh apply would pour the catalog back; the hook is what holds the list).
+
+## 2026-12-05 Dock is off
+- Omarchy 4.6 brought an app dock along the bottom edge. Default visibility `first-app` keeps it out on an empty workspace. The user does not want it.
+- Set with `omarchy dock visibility off`, which writes `"dock": { "visibility": "off" }` to `shell.json`, returns minimized windows, and drops the glassy dock toggle. The pack's `omarchy/shell.json` now carries that block, so every machine that applies the pack has no dock.
+- Live `shell.json` was copied into the pack byte for byte. The only semantic change is the dock block. Key order in the bar follows what the omarchy CLI writes.
+- Rejected: `hidden` (the dock still slides out at the screen edge). Rejected: leaving it machine-local (the pack owns `shell.json`, so sync would put the dock back).
