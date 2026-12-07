@@ -108,7 +108,7 @@ pairs=(
   "chromium/chromium-flags.conf:$HOME_CONFIG/chromium-flags.conf"
   "omarchy/defaults/agent:$HOME_CONFIG/omarchy/defaults/agent"
   "omarchy/shell.json:$HOME_CONFIG/omarchy/shell.json"
-  "local-bin/omarchy-screensaver:$HOME/.local/bin/omarchy-screensaver"
+  "local-bin/omarchy-launch-screensaver:$HOME/.local/bin/omarchy-launch-screensaver"
   "omarchy/hooks/repin-wallpaper:$HOME_CONFIG/omarchy/hooks/theme-set.d/repin-wallpaper"
   "omarchy/hooks/repin-wallpaper:$HOME_CONFIG/omarchy/hooks/post-boot.d/repin-wallpaper"
   "omarchy/hooks/heal-keyring:$HOME_CONFIG/omarchy/hooks/post-boot.d/heal-keyring"

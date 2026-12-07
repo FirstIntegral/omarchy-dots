@@ -14,7 +14,7 @@ dofile((os.getenv("OMARCHY_PATH") or "/usr/share/omarchy") .. "/default/hypr/boo
 require("default.hypr.omarchy")
 
 -- User override: put ~/.local/bin before the Omarchy bin dir so local
--- copies of omarchy commands (e.g. omarchy-screensaver) win.
+-- copies of omarchy commands (e.g. omarchy-launch-screensaver) win.
 hl.env("PATH", os.getenv("HOME") .. "/.local/bin:" .. (os.getenv("PATH") or ""))
 
 -- Put your personal overrides in these files. They're loaded after Omarchy's

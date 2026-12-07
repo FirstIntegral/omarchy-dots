@@ -1,0 +1,22 @@
+#!/bin/bash
+
+# omarchy:summary=Launch the Omarchy screensaver with the matrix effect pinned.
+
+# Omarchy 4.6 replaced the terminal-based screensaver with the native Wayland
+# binary in omarchy-screensaver. The idle service and the System > Screensaver
+# menu call `omarchy-launch-screensaver` through PATH, and ~/.local/bin comes
+# first, so this shadow pins the matrix digital rain (the pre-4.6 look) instead
+# of the stock random effect.
+#
+# The native parser lets the last --effect win, so a caller's own --effect or
+# --random-effect is overridden by the trailing one. `force` passes through as
+# a positional either way.
+
+STOCK=/usr/share/omarchy/bin/omarchy-launch-screensaver
+
+if [[ ! -x $STOCK ]]; then
+  echo "omarchy-launch-screensaver: stock launcher missing at $STOCK" >&2
+  exit 1
+fi
+
+exec "$STOCK" "$@" --effect matrix

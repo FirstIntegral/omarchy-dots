@@ -58,7 +58,7 @@ for req in \
   "$ROOT/omarchy/wallpaper.sh" \
   "$ROOT/omarchy/opencode-theme.sh" \
   "$ROOT/omarchy/monitor-mode.sh" \
-  "$ROOT/local-bin/omarchy-screensaver" \
+  "$ROOT/local-bin/omarchy-launch-screensaver" \
   "$ROOT/source.json"
 do
   [[ -f $req ]] || die "pack incomplete: missing $req"
@@ -104,7 +104,7 @@ copy_files=(
   "chromium/chromium-flags.conf:${HOME_CONFIG}/chromium-flags.conf"
   "omarchy/defaults/agent:${OMARCHY_DIR}/defaults/agent"
   "omarchy/shell.json:${OMARCHY_DIR}/shell.json"
-  "local-bin/omarchy-screensaver:${LOCAL_BIN_DIR}/omarchy-screensaver"
+  "local-bin/omarchy-launch-screensaver:${LOCAL_BIN_DIR}/omarchy-launch-screensaver"
   "omarchy/hooks/repin-wallpaper:${OMARCHY_DIR}/hooks/theme-set.d/repin-wallpaper"
   "omarchy/hooks/repin-wallpaper:${OMARCHY_DIR}/hooks/post-boot.d/repin-wallpaper"
   "omarchy/hooks/heal-keyring:${OMARCHY_DIR}/hooks/post-boot.d/heal-keyring"

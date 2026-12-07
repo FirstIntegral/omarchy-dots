@@ -28,7 +28,7 @@ You are on the **destination** Omarchy box. This is a config pack, not a softwar
 
 ### Prerequisites
 
-1. This machine is Omarchy. Prefer **4.0.2-1** `stable` (see `source.json`). Run `omarchy update` first if behind. Cross-major (3.x onto 4.x or the reverse) is unsupported — stop and say so.
+1. This machine is Omarchy. Prefer **4.6.0-1** `stable` (see `source.json`). Run `omarchy update` first if behind. Cross-major (3.x onto 4.x or the reverse) is unsupported — stop and say so.
 2. Network. Theme/font set talks to the local omarchy CLI only.
 3. Companion that is **not** this pack: agents brain is `git@github.com:FirstIntegral/1config.git` → clone to `~/.agents` → `bash ~/.agents/setup.sh`. Do that only if the human wants agents on this box too.
 
@@ -88,8 +88,8 @@ Exit codes: `0` in sync / applied · `1` fetch failed · `2` local commits ahead
 | `hypr/input.lua` | `~/.config/hypr/input.lua` (pointer sensitivity; Hyprland ignores the G930L kernel HID so agentic-OpenTabletDriver can own the pen) |
 | `chromium/chromium-flags.conf` | `~/.config/chromium-flags.conf` (pins `--password-store=basic` and `--no-default-browser-check`) |
 | `omarchy/defaults/agent` | `~/.config/omarchy/defaults/agent` (`cursor-agent`) |
-| `omarchy/shell.json` | `~/.config/omarchy/shell.json` (bar layout, idle, dock turned off; left section is workspaces only, no `omarchy.menu` logo; right side starts with `firstintegral.phone`) |
-| `local-bin/omarchy-screensaver` | `~/.local/bin/omarchy-screensaver` (matrix-only screensaver) |
+| `omarchy/shell.json` | `~/.config/omarchy/shell.json` (bar layout, idle: screensaver after 15 min / lock effectively never, dock turned off; left section is workspaces only, no `omarchy.menu` logo; right side starts with `firstintegral.phone`) |
+| `local-bin/omarchy-launch-screensaver` | `~/.local/bin/omarchy-launch-screensaver` (shadows the stock launcher; pins the matrix effect on the 4.6 native screensaver) |
 | `omarchy/hooks/repin-wallpaper` | `~/.config/omarchy/hooks/theme-set.d/repin-wallpaper` and `post-boot.d/repin-wallpaper` |
 | `omarchy/hooks/heal-keyring` | `~/.config/omarchy/hooks/post-boot.d/heal-keyring` (fixes a broken Secret Service default keyring at every login; also runs once during apply) |
 | `opencode/themes/system-glass.json` | `~/.config/opencode/themes/system-glass.json` (OpenCode glass theme; `source.json` `opencode_theme`) |
