@@ -29,6 +29,12 @@ require("hypr.autostart")
 -- Toggle config flags dynamically.
 require("default.hypr.toggles")
 
+-- Workspaces tile (dwindle) by default. Placed after toggles, which loads the
+-- saved layouts from ~/.local/state/omarchy/workspace-layouts/, so this wins over
+-- a saved default (menu Appearance > Workspace Layout). A per-workspace layout
+-- saved by `omarchy hyprland workspace layout toggle` still applies to its workspace.
+o.workspace_mode({ default = "dwindle" })
+
 -- Add any other personal Hyprland configuration below.
 -- o.window("qemu", { workspace = "5" })
 

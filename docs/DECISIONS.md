@@ -1,5 +1,13 @@
 # Decisions & Rationale (ADRs)
 
+## 2026-12-12 Workspaces tile by default
+
+- The user wants tiling as the workspace layout. This box had saved default `dwindle`, but workspace 1 had a saved `floating` layout in `~/.local/state/omarchy/workspace-layouts/1.lua`.
+- Pack `hypr/hyprland.lua` now calls `o.workspace_mode({ default = "dwindle" })` after `require("default.hypr.toggles")`. Toggles loads the saved layouts first, so this line wins over a saved default on any machine.
+- A per-workspace layout saved with `omarchy hyprland workspace layout toggle` still applies to its own workspace. This box's workspace 1 was set back to `dwindle` by hand. The state dir is not in the pack.
+- Cost: the menu's default-layout picker (Appearance > Workspace Layout) stops changing the default. The next reload restores `dwindle`.
+- Rejected: packing `~/.local/state/omarchy/workspace-layouts/` (machine state, not config). Rejected: pinning every workspace to `dwindle` in the config (kills the per-workspace toggle). Rejected: `general.layout` in `looknfeel.lua` (a saved default overrides it, and the pack does not own that file).
+
 ## 2026-11-22 Every machine runs its monitors at the highest refresh rate
 
 - This box showed 60 Hz on a 300 Hz panel. `monitors.lua` had Omarchy's catch-all rule, `mode = "preferred"`, and the panel's EDID marks 60 Hz as preferred.
