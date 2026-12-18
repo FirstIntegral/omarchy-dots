@@ -1,5 +1,13 @@
 # Decisions & Rationale (ADRs)
 
+## 2026-12-18 omarchy.agents is back on the bar
+
+- The user wants the stock Agents widget back. Pack `omarchy/shell.json` has `omarchy.agents` on `right` again, between `firstintegral.1config` and `omarchy.bluetooth`. That is the slot commit `c7eb181` removed.
+- `firstintegral.1config` stays. Both widgets show usage meters, and that overlap is accepted.
+- The widget ships with Omarchy, so there is no plugin to install. Login sync carries the slot to the other machine.
+- Supersedes 2026-11-08 Drop omarchy.agents from the bar.
+- Rejected: `git revert c7eb181` (it would also delete the 2026-11-08 entry, which is the record of why the slot went away). Rejected: editing only `~/.config/omarchy/shell.json` (login sync would replace it with the pack).
+
 ## 2026-12-12 Workspaces tile by default
 
 - The user wants tiling as the workspace layout. This box had saved default `dwindle`, but workspace 1 had a saved `floating` layout in `~/.local/state/omarchy/workspace-layouts/1.lua`.
@@ -33,6 +41,7 @@
 - Rejected: leaving exit 5 (the other machine never receives a pack change once its live file has also moved). Rejected: applying per file (apply.sh installs the whole pack; a partial copy is how the hashes diverged). Rejected: auto-committing the live file into the pack (the pack stays hand-curated).
 
 ## 2026-11-08 Drop omarchy.agents from the bar
+- Superseded-by 2026-12-18 omarchy.agents is back on the bar.
 - The Agents card is stock `omarchy.agents` (`/usr/share/omarchy/shell/plugins/agents/`). Migration `1785344985` inserted that id on `right`. Commit `2c27290` packed the live file, so the slot is this pack, not a third-party plugin.
 - `firstintegral.1config` already shows those meters. The bar keeps 1config and drops `omarchy.agents`. Stock widget files stay in Omarchy. This pack still does not install or disable plugins.
 - A later migration that inserts the id only when it is absent could put the icon back. This entry is what stops login sync from restoring today's slot.
