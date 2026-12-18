@@ -34,6 +34,8 @@ DOTS_ROOT="$ROOT"
 . "$ROOT/omarchy/opencode-theme.sh"
 # shellcheck disable=SC1091
 . "$ROOT/omarchy/monitor-mode.sh"
+# shellcheck disable=SC1091
+. "$ROOT/omarchy/default-agent.sh"
 REMOTE_HTTPS="https://github.com/FirstIntegral/omarchy-dots.git"
 REMOTE_SSH="git@github.com:FirstIntegral/omarchy-dots.git"
 BRANCH="main"
@@ -106,13 +108,20 @@ pairs=(
   "hypr/hyprland.lua:$HOME_CONFIG/hypr/hyprland.lua"
   "hypr/input.lua:$HOME_CONFIG/hypr/input.lua"
   "chromium/chromium-flags.conf:$HOME_CONFIG/chromium-flags.conf"
-  "omarchy/defaults/agent:$HOME_CONFIG/omarchy/defaults/agent"
   "omarchy/shell.json:$HOME_CONFIG/omarchy/shell.json"
   "local-bin/omarchy-launch-screensaver:$HOME/.local/bin/omarchy-launch-screensaver"
   "omarchy/hooks/repin-wallpaper:$HOME_CONFIG/omarchy/hooks/theme-set.d/repin-wallpaper"
   "omarchy/hooks/repin-wallpaper:$HOME_CONFIG/omarchy/hooks/post-boot.d/repin-wallpaper"
   "omarchy/hooks/heal-keyring:$HOME_CONFIG/omarchy/hooks/post-boot.d/heal-keyring"
 )
+
+# Same guard as apply.sh: where the packed agent is not installed, its file is
+# not a pack target, so a different live agent is not drift.
+if dots_agent_available; then
+  pairs+=("omarchy/defaults/agent:$HOME_CONFIG/omarchy/defaults/agent")
+else
+  echo "dots-sync: note — default agent '$(dots_agent_name)' is not installed here; this machine keeps its own"
+fi
 
 oc_theme="$(dots_json_get opencode_theme)"
 if [ -n "$oc_theme" ]; then

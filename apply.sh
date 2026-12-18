@@ -15,6 +15,8 @@ DOTS_ROOT="$ROOT"
 . "$ROOT/omarchy/opencode-theme.sh"
 # shellcheck disable=SC1091
 . "$ROOT/omarchy/monitor-mode.sh"
+# shellcheck disable=SC1091
+. "$ROOT/omarchy/default-agent.sh"
 DRY_RUN=0
 SKIP_THEME=0
 BACKUP_ROOT=""
@@ -58,6 +60,7 @@ for req in \
   "$ROOT/omarchy/wallpaper.sh" \
   "$ROOT/omarchy/opencode-theme.sh" \
   "$ROOT/omarchy/monitor-mode.sh" \
+  "$ROOT/omarchy/default-agent.sh" \
   "$ROOT/local-bin/omarchy-launch-screensaver" \
   "$ROOT/source.json"
 do
@@ -102,7 +105,6 @@ copy_files=(
   "hypr/hyprland.lua:${HYPR_DIR}/hyprland.lua"
   "hypr/input.lua:${HYPR_DIR}/input.lua"
   "chromium/chromium-flags.conf:${HOME_CONFIG}/chromium-flags.conf"
-  "omarchy/defaults/agent:${OMARCHY_DIR}/defaults/agent"
   "omarchy/shell.json:${OMARCHY_DIR}/shell.json"
   "local-bin/omarchy-launch-screensaver:${LOCAL_BIN_DIR}/omarchy-launch-screensaver"
   "omarchy/hooks/repin-wallpaper:${OMARCHY_DIR}/hooks/theme-set.d/repin-wallpaper"
@@ -110,6 +112,15 @@ copy_files=(
   "omarchy/hooks/heal-keyring:${OMARCHY_DIR}/hooks/post-boot.d/heal-keyring"
   "opencode/themes/${OC_THEME}.json:${HOME_CONFIG}/opencode/themes/${OC_THEME}.json"
 )
+
+# The default agent lands only where its CLI is installed.
+AGENT="$(dots_agent_name)"
+AGENT_SKIPPED=0
+if dots_agent_available; then
+  copy_files+=("omarchy/defaults/agent:${OMARCHY_DIR}/defaults/agent")
+else
+  AGENT_SKIPPED=1
+fi
 
 backup_if_exists() {
   local src=$1
@@ -146,6 +157,9 @@ plan() {
     to=${pair#*:}
     log "  $from  ->  $to"
   done
+  if (( AGENT_SKIPPED )); then
+    log "  default agent: '$AGENT' is not installed here — this machine keeps its own"
+  fi
   if (( SKIP_THEME )); then
     log "  theme/font: skipped"
   else

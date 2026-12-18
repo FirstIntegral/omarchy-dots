@@ -65,6 +65,8 @@ It fetches `origin/main` (validated remote, BatchMode, ff-only), pulls if behind
 - **missing / incoming** (pack moved, live untouched, or first run) → runs `./apply.sh`
 - **local edit** (pack unchanged, live edited) or **both changed** → the pack still wins. `./apply.sh` replaces those live files. Each overwritten file is backed up under `~/.config/omarchy-dots-backup.<timestamp>/` first.
 
+The default agent (`omarchy/defaults/agent`) counts only where that agent is installed (`omarchy-default-agent --installed`). Elsewhere apply and sync print a note, leave `~/.config/omarchy/defaults/agent` as it is, and do not call it drift. Once the agent is installed, the next login sets it.
+
 Wallpaper-only drift does **not** run apply (that would theme-set); it re-pins with `omarchy theme bg set`. The OpenCode theme name and the catch-all monitor mode are pins too: sync fixes them without apply. A monitor pin first copies `monitors.lua` to `~/.config/omarchy-dots-backup.<timestamp>/hypr/`. A live file that also differs does not take that shortcut. The pack repo itself is never pulled over local commits, a dirty tree, or a divergence.
 
 Login also runs `repin-wallpaper` from `post-boot` (about two seconds after Hyprland starts) and again after every `theme set` of the packed theme. That re-pin does not need GitHub. It no-ops when the pinned file cannot be resolved, and when the live background already has that filename.
@@ -87,7 +89,7 @@ Exit codes: `0` in sync / applied · `1` fetch failed · `2` local commits ahead
 | `hypr/hyprland.lua` | `~/.config/hypr/hyprland.lua` (prepends `~/.local/bin` to PATH; workspaces tile (dwindle) by default; `pcall` loads `hypr.phone` when that file exists) |
 | `hypr/input.lua` | `~/.config/hypr/input.lua` (pointer sensitivity; Hyprland ignores the G930L kernel HID so agentic-OpenTabletDriver can own the pen) |
 | `chromium/chromium-flags.conf` | `~/.config/chromium-flags.conf` (pins `--password-store=basic` and `--no-default-browser-check`) |
-| `omarchy/defaults/agent` | `~/.config/omarchy/defaults/agent` (`cursor-agent`) |
+| `omarchy/defaults/agent` | `~/.config/omarchy/defaults/agent` (`claude`; only where Claude Code is installed, otherwise the machine keeps its own agent) |
 | `omarchy/shell.json` | `~/.config/omarchy/shell.json` (bar layout, idle: screensaver after 15 min / lock effectively never, dock turned off; left section is workspaces only, no `omarchy.menu` logo; right side starts with `firstintegral.phone`) |
 | `local-bin/omarchy-launch-screensaver` | `~/.local/bin/omarchy-launch-screensaver` (shadows the stock launcher; pins the matrix effect on the 4.6 native screensaver) |
 | `omarchy/hooks/repin-wallpaper` | `~/.config/omarchy/hooks/theme-set.d/repin-wallpaper` and `post-boot.d/repin-wallpaper` |

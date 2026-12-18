@@ -1,5 +1,14 @@
 # Decisions & Rationale (ADRs)
 
+## 2026-12-18 Default agent is claude, only where it is installed
+
+- The user wants Claude Code as the Omarchy default agent. `omarchy/defaults/agent` and `source.json` `default_agent` now say `claude`.
+- This pack is public, and another user may not have Claude Code. Writing `claude` there would replace a working agent with a missing one: the agent key would open an installer instead.
+- `omarchy/default-agent.sh` asks `omarchy-default-agent --installed <agent>`. `apply.sh` and `sync.sh` treat the file as a pack target only when that succeeds. Otherwise both print a note, the live file stays, and sync does not report drift.
+- A machine with no agent chosen stays unset, and Omarchy's own invitation asks. Installing Claude Code later makes the next login set it.
+- Supersedes 2026-10-22 Default agent is cursor-agent.
+- Rejected: installing Claude Code from `apply.sh` (the pack installs no software). Rejected: a fallback list of agents (the machine's own choice is the better fallback). Rejected: a guard in `apply.sh` only (login sync would see drift and run a full apply every time).
+
 ## 2026-12-18 omarchy.agents is back on the bar
 
 - The user wants the stock Agents widget back. Pack `omarchy/shell.json` has `omarchy.agents` on `right` again, between `firstintegral.1config` and `omarchy.bluetooth`. That is the slot commit `c7eb181` removed.
@@ -72,6 +81,7 @@
 - Rejected: leaving `source.json` on Starship Celebration (sync would recreate `~/.config/omarchy/themes/starship-celebration` from the checkout and switch the desktop back).
 
 ## 2026-10-22 Default agent is cursor-agent
+- Superseded-by 2026-12-18 Default agent is claude, only where it is installed.
 - Live `~/.config/omarchy/defaults/agent` said `cursor-agent` at 2026-10-21 22:08. The user journal shows Omarchy launching `cursor-agent` and installing `cursor-bin` in that same minute. Sync classified a local edit: the stored hash still matched the pack's `opencode`, so login applied nothing and the boot slip named this file.
 - Pack follows the live machine: `omarchy/defaults/agent` and `source.json` `default_agent` now say `cursor-agent`. The file is one line plus a newline, the same bytes `omarchy-default-agent` writes.
 - The other machine's next login treats this as incoming if its live file is still `opencode`, and `apply.sh` installs the whole pack, including this agent name.
