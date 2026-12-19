@@ -1,5 +1,13 @@
 # Decisions & Rationale (ADRs)
 
+## 2026-12-19 OpenCode's shared service stays off
+
+- Closing the OpenCode window should stop that run. OpenCode 2 keeps a shared `serve --service` after the window closes, and Vigil then lists OpenCode as open.
+- `opencode service set disabled true` is the CLI switch. Each later launch uses a private server that exits with the client. `opencode pair` needs the shared service, so pairing stays off. Undo is `opencode service unset disabled`.
+- The pack pins that flag from `omarchy/opencode-service.sh`. Apply runs it. Login sync treats a flag that is not true as pin-only drift and does not run a full apply. No `opencode` binary: a note, no drift.
+- `~/.config/opencode/service.json` is not a pack file. It holds a per-machine password. The pin calls the CLI, which keeps that password and writes `disabled: true`.
+- Rejected: copying `service.json` into this public repo (the password would ship). Rejected: a README step only (the other machine would keep the leftover server until someone read it). Rejected: editing `cli.json` (that file is the theme pin, and this switch is not a theme key).
+
 ## 2026-12-18 Default agent is claude, only where it is installed
 
 - The user wants Claude Code as the Omarchy default agent. `omarchy/defaults/agent` and `source.json` `default_agent` now say `claude`.

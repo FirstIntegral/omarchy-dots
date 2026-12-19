@@ -11,8 +11,8 @@
 #      the re-exec a pull that changes the drift list finishes on the old list.
 #   3. drift-check pack files vs ~/.config targets
 #   4. drift → ./apply.sh (hypr + theme/font + default wallpaper + OpenCode glass theme)
-#      A pin-only drift (wallpaper, OpenCode theme name, monitor mode) is fixed
-#      without apply.
+#      A pin-only drift (wallpaper, OpenCode theme name, OpenCode shared
+#      service, monitor mode) is fixed without apply.
 #
 # Does not touch plugins or agentic-OpenTabletDriver.
 #
@@ -32,6 +32,8 @@ DOTS_ROOT="$ROOT"
 . "$ROOT/omarchy/wallpaper.sh"
 # shellcheck disable=SC1091
 . "$ROOT/omarchy/opencode-theme.sh"
+# shellcheck disable=SC1091
+. "$ROOT/omarchy/opencode-service.sh"
 # shellcheck disable=SC1091
 . "$ROOT/omarchy/monitor-mode.sh"
 # shellcheck disable=SC1091
@@ -204,6 +206,9 @@ if [ -n "$oc_theme" ]; then
   oc_theme_drift="$(dots_opencode_theme_drift)"
 fi
 
+# Shared OpenCode service is one flag. service.json stays on the machine.
+oc_service_drift="$(dots_opencode_service_drift)"
+
 # Catch-all monitor mode is a one-value pin inside a machine-local file.
 monitor_mode="$(dots_json_get monitor_mode)"
 mon_drift=""
@@ -216,7 +221,7 @@ file_drift=0
 
 if [ "$file_drift" -eq 0 ] && [ ${#localedits[@]} -eq 0 ] && [ ${#bothchanged[@]} -eq 0 ] \
    && [ -z "$theme_drift" ] && [ "$wall_drift" -eq 0 ] && [ -z "$oc_theme_drift" ] \
-   && [ -z "$mon_drift" ]; then
+   && [ -z "$oc_service_drift" ] && [ -z "$mon_drift" ]; then
   echo "dots-sync: config in sync with origin/$BRANCH"
   exit 0
 fi
@@ -229,6 +234,7 @@ echo "dots-sync: drift detected:"
 [ -n "$theme_drift" ] && echo "  - $theme_drift"
 [ "$wall_drift" -eq 1 ] && echo "  - wallpaper"
 [ -n "$oc_theme_drift" ] && echo "  - opencode theme ($oc_theme_drift)"
+[ -n "$oc_service_drift" ] && echo "  - opencode service ($oc_service_drift)"
 [ -n "$mon_drift" ] && echo "  - monitor mode ($mon_drift)"
 
 # The pack is what every machine should match. A live file that drifted
@@ -239,13 +245,13 @@ if [ ${#localedits[@]} -gt 0 ] || [ ${#bothchanged[@]} -gt 0 ]; then
   echo "dots-sync: pack wins — live files that differ will be replaced"
 fi
 
-# Wallpaper, the OpenCode theme name, and the monitor mode are pins, not
-# whole-file copies.
+# Wallpaper, the OpenCode theme name, the shared-service flag, and the
+# monitor mode are pins, not whole-file copies.
 # Fix them without apply — `omarchy theme set` rotates the background even
 # when the theme name is already correct.
 if [ "$file_drift" -eq 0 ] && [ ${#localedits[@]} -eq 0 ] && [ ${#bothchanged[@]} -eq 0 ] \
    && [ -z "$theme_drift" ] \
-   && { [ "$wall_drift" -eq 1 ] || [ -n "$oc_theme_drift" ] || [ -n "$mon_drift" ]; }; then
+   && { [ "$wall_drift" -eq 1 ] || [ -n "$oc_theme_drift" ] || [ -n "$oc_service_drift" ] || [ -n "$mon_drift" ]; }; then
   if [ "$wall_drift" -eq 1 ]; then
     echo "dots-sync: re-pinning wallpaper $wallpaper (no theme set)"
     if ! omarchy theme bg set "$wall_file"; then
@@ -258,6 +264,13 @@ if [ "$file_drift" -eq 0 ] && [ ${#localedits[@]} -eq 0 ] && [ ${#bothchanged[@]
     echo "dots-sync: pinning OpenCode theme $oc_theme"
     if ! dots_pin_opencode_theme "$oc_theme"; then
       echo "dots-sync: OpenCode theme pin failed" >&2
+      exit 4
+    fi
+  fi
+  if [ -n "$oc_service_drift" ]; then
+    echo "dots-sync: pinning OpenCode shared service off"
+    if ! dots_pin_opencode_service; then
+      echo "dots-sync: OpenCode service pin failed" >&2
       exit 4
     fi
   fi

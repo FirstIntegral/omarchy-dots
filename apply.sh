@@ -14,6 +14,8 @@ DOTS_ROOT="$ROOT"
 # shellcheck disable=SC1091
 . "$ROOT/omarchy/opencode-theme.sh"
 # shellcheck disable=SC1091
+. "$ROOT/omarchy/opencode-service.sh"
+# shellcheck disable=SC1091
 . "$ROOT/omarchy/monitor-mode.sh"
 # shellcheck disable=SC1091
 . "$ROOT/omarchy/default-agent.sh"
@@ -59,6 +61,7 @@ for req in \
   "$ROOT/omarchy/hooks/heal-keyring" \
   "$ROOT/omarchy/wallpaper.sh" \
   "$ROOT/omarchy/opencode-theme.sh" \
+  "$ROOT/omarchy/opencode-service.sh" \
   "$ROOT/omarchy/monitor-mode.sh" \
   "$ROOT/omarchy/default-agent.sh" \
   "$ROOT/local-bin/omarchy-launch-screensaver" \
@@ -176,6 +179,7 @@ plan() {
   fi
   log "  opencode theme ${OC_THEME} -> ~/.config/opencode/themes/${OC_THEME}.json"
   log "  pin that name in cli.json and tui.json; other OpenCode keys stay"
+  log "  pin OpenCode shared service disabled; service.json stays on the machine"
   log "  plugin check: note-only if a listed plugin is missing (never auto-install)"
   log "  hyprctl reload + configerrors (if Hyprland is running)"
 }
@@ -215,6 +219,7 @@ done
 backup_if_exists "$HOME_CONFIG/opencode/cli.json" "opencode/cli.json"
 backup_if_exists "$HOME_CONFIG/opencode/tui.json" "opencode/tui.json"
 dots_pin_opencode_theme "$OC_THEME" || warn "OpenCode theme pin failed"
+dots_pin_opencode_service || warn "OpenCode service pin failed"
 
 # Plugins: info only. The pack never installs, enables, or removes plugins
 # (hard rule). source.json lists which plugins belong on this setup; apply

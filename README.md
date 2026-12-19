@@ -15,7 +15,7 @@ You are on the **destination** Omarchy box. This is a config pack, not a softwar
 - Do **not** copy `hypr/monitors.lua` onto this machine. It is not in the pack. Layout, scale, and named outputs stay local (`Super+Space` → Setup → Monitors, or edit `~/.config/hypr/monitors.lua` for **this** hardware). The one exception: apply and sync set the **catch-all** rule's `mode` (`output = ""`) to `source.json` `monitor_mode` (currently `highrr`, each monitor's highest refresh rate).
 - Do **not** write `/usr/share/omarchy/` (package-owned; next `omarchy update` wipes it).
 - Do **not** rsync or copy all of `~/.config` or `$HOME`.
-- Do **not** copy `~/.config/opencode/opencode.jsonc`, `cli.json`, `tui.json`, or `plugins/`. The pack installs `opencode/themes/system-glass.json` and pins the theme name. Other OpenCode keys stay on the machine.
+- Do **not** copy `~/.config/opencode/opencode.jsonc`, `cli.json`, `tui.json`, `service.json`, or `plugins/`. The pack installs `opencode/themes/system-glass.json` and pins the theme name. It also sets the shared background service to `disabled` true. `service.json` stays on the machine because it holds a password. Other OpenCode keys stay on the machine.
 - Do **not** run `omarchy refresh`, `omarchy refresh hyprland`, `omarchy refresh shell`, or `omarchy reinstall configs`. Those reset to stock.
 - Do **not** invent a copy. `./apply.sh` is the only mutation path.
 - Do **not** hand-write `~/.config/omarchy/shell.json`. The bar layout ships in the pack (`omarchy/shell.json`) and lands only via `./apply.sh`.
@@ -67,7 +67,7 @@ It fetches `origin/main` (validated remote, BatchMode, ff-only), pulls if behind
 
 The default agent (`omarchy/defaults/agent`) counts only where that agent is installed (`omarchy-default-agent --installed`). Elsewhere apply and sync print a note, leave `~/.config/omarchy/defaults/agent` as it is, and do not call it drift. Once the agent is installed, the next login sets it.
 
-Wallpaper-only drift does **not** run apply (that would theme-set); it re-pins with `omarchy theme bg set`. The OpenCode theme name and the catch-all monitor mode are pins too: sync fixes them without apply. A monitor pin first copies `monitors.lua` to `~/.config/omarchy-dots-backup.<timestamp>/hypr/`. A live file that also differs does not take that shortcut. The pack repo itself is never pulled over local commits, a dirty tree, or a divergence.
+Wallpaper-only drift does **not** run apply (that would theme-set); it re-pins with `omarchy theme bg set`. The OpenCode theme name, the OpenCode shared-service flag, and the catch-all monitor mode are pins too: sync fixes them without apply. A monitor pin first copies `monitors.lua` to `~/.config/omarchy-dots-backup.<timestamp>/hypr/`. A live file that also differs does not take that shortcut. The pack repo itself is never pulled over local commits, a dirty tree, or a divergence.
 
 Login also runs `repin-wallpaper` from `post-boot` (about two seconds after Hyprland starts) and again after every `theme set` of the packed theme. That re-pin does not need GitHub. It no-ops when the pinned file cannot be resolved, and when the live background already has that filename.
 
@@ -98,6 +98,8 @@ Exit codes: `0` in sync / applied · `1` fetch failed · `2` local commits ahead
 
 Also: the theme and font named in `source.json` (currently **Starship** + JetBrainsMono Nerd Font), and the **default wallpaper** pinned by filename (`wallpaper`, currently `sc-photo-13-orbital-liftoff-1.jpg`). The image files are **not** in this pack. Omarchy theme files are **not** in this pack either. They belong to `FirstIntegral/starship-theme` (`~/Projects/starship-theme`, private).
 
+OpenCode's shared background service is pinned off. Apply and sync run `opencode service set disabled true` when `opencode` is installed and that flag is not already true. Closing the window then stops that run. `opencode pair` needs the shared service, so pairing stays off. A machine without `opencode` skips the pin. `service.json` is not a pack file.
+
 OpenCode's glass theme **is** in this pack (`opencode_theme`, currently `system-glass`). Apply copies that JSON and sets `cli.json` `theme.name` plus `tui.json` `theme` to the same name. It does not rewrite the rest of either file. The JSON is a snapshot of the `#070B14` terminal glass: main background stays clear, and the raised fills (`background.raised.base` / `.high`) are the same navies at alpha `0` (`#111b3200` / `#16234100`). A nonzero alpha is flattened onto `#070B14` before the cell is drawn, so it still reads as solid navy and hides the wallpaper. `raised.max` stays opaque. It does not follow a later terminal palette change. Regenerate it when that background changes. Restart OpenCode to see it. `omarchy theme install` is the wrong install: a clone keeps `.git`, and Omarchy then drops the theme's `hyprland.lua` and terminal configs. Copy the checkout into `~/.config/omarchy/themes/starship` without `.git`. Apply does that copy when the checkout exists and the theme directory does not.
 
 The resolver tries, in order: the installed theme's `backgrounds/`, `~/Projects/starship-theme/backgrounds/`, the stock theme's `backgrounds/`, then `~/Projects/omarchy-wallpapers/backgrounds/`. A theme-owned photo is already in the picker, so the hook does not add a second symlink. A catalog hit still leaves one symlink under `~/.config/omarchy/backgrounds/<slug>/` and removes the other catalog links. The live selection is the same filename, including Omarchy's staged copy under `~/.local/state/omarchy/current/theme/`. On a machine where none of those paths have the file, apply and sync skip the pin with a note.
@@ -120,7 +122,7 @@ documentation, not pack content.
 - agentic-OpenTabletDriver — fork daemon, settings in `~/.config/OpenTabletDriver/`, systemd drop-in on the `opentabletdriver` user unit. Do not install stock OpenTabletDriver.
 - Chromium profiles, tokens, fcitx (the one Chromium file in the pack is `chromium-flags.conf`)
 - Omarchy theme bytes (`FirstIntegral/starship-theme`) and wallpaper JPEGs. This pack stores the names only. The OpenCode glass theme is the exception above.
-- OpenCode permissions, providers, and plugins (`opencode.jsonc`, `plugins/`). `cli.json` and `tui.json` are not copied; apply only pins the theme name.
+- OpenCode permissions, providers, and plugins (`opencode.jsonc`, `plugins/`). `cli.json` and `tui.json` are not copied; apply only pins the theme name. `service.json` is not copied; apply only sets `disabled` true.
 - Stock Omarchy files (looknfeel, autostart, branding, menu jsonc, invitation hooks)
 - Agents brain (`FirstIntegral/1config`)
 
