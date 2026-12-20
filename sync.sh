@@ -12,7 +12,7 @@
 #   3. drift-check pack files vs ~/.config targets
 #   4. drift → ./apply.sh (hypr + theme/font + default wallpaper + OpenCode glass theme)
 #      A pin-only drift (wallpaper, OpenCode theme name, OpenCode shared
-#      service, monitor mode) is fixed without apply.
+#      service, monitor mode, region formats) is fixed without apply.
 #
 # Does not touch plugins or agentic-OpenTabletDriver.
 #
@@ -36,6 +36,8 @@ DOTS_ROOT="$ROOT"
 . "$ROOT/omarchy/opencode-service.sh"
 # shellcheck disable=SC1091
 . "$ROOT/omarchy/monitor-mode.sh"
+# shellcheck disable=SC1091
+. "$ROOT/omarchy/region-formats.sh"
 # shellcheck disable=SC1091
 . "$ROOT/omarchy/default-agent.sh"
 REMOTE_HTTPS="https://github.com/FirstIntegral/omarchy-dots.git"
@@ -216,12 +218,16 @@ if [ -n "$monitor_mode" ]; then
   mon_drift="$(dots_monitor_mode_drift)"
 fi
 
+# Date and time formats. The env file is not a pack file: the pin calls
+# `omarchy region formats`, which generates the locale first.
+region_drift="$(dots_region_formats_drift)"
+
 file_drift=0
 { [ ${#missing[@]} -gt 0 ] || [ ${#incoming[@]} -gt 0 ]; } && file_drift=1
 
 if [ "$file_drift" -eq 0 ] && [ ${#localedits[@]} -eq 0 ] && [ ${#bothchanged[@]} -eq 0 ] \
    && [ -z "$theme_drift" ] && [ "$wall_drift" -eq 0 ] && [ -z "$oc_theme_drift" ] \
-   && [ -z "$oc_service_drift" ] && [ -z "$mon_drift" ]; then
+   && [ -z "$oc_service_drift" ] && [ -z "$mon_drift" ] && [ -z "$region_drift" ]; then
   echo "dots-sync: config in sync with origin/$BRANCH"
   exit 0
 fi
@@ -236,6 +242,7 @@ echo "dots-sync: drift detected:"
 [ -n "$oc_theme_drift" ] && echo "  - opencode theme ($oc_theme_drift)"
 [ -n "$oc_service_drift" ] && echo "  - opencode service ($oc_service_drift)"
 [ -n "$mon_drift" ] && echo "  - monitor mode ($mon_drift)"
+[ -n "$region_drift" ] && echo "  - region formats ($region_drift)"
 
 # The pack is what every machine should match. A live file that drifted
 # (edited here, or moved on both sides) is replaced by apply.sh, which
@@ -245,13 +252,13 @@ if [ ${#localedits[@]} -gt 0 ] || [ ${#bothchanged[@]} -gt 0 ]; then
   echo "dots-sync: pack wins — live files that differ will be replaced"
 fi
 
-# Wallpaper, the OpenCode theme name, the shared-service flag, and the
-# monitor mode are pins, not whole-file copies.
+# Wallpaper, the OpenCode theme name, the shared-service flag, the
+# monitor mode, and region formats are pins, not whole-file copies.
 # Fix them without apply — `omarchy theme set` rotates the background even
 # when the theme name is already correct.
 if [ "$file_drift" -eq 0 ] && [ ${#localedits[@]} -eq 0 ] && [ ${#bothchanged[@]} -eq 0 ] \
    && [ -z "$theme_drift" ] \
-   && { [ "$wall_drift" -eq 1 ] || [ -n "$oc_theme_drift" ] || [ -n "$oc_service_drift" ] || [ -n "$mon_drift" ]; }; then
+   && { [ "$wall_drift" -eq 1 ] || [ -n "$oc_theme_drift" ] || [ -n "$oc_service_drift" ] || [ -n "$mon_drift" ] || [ -n "$region_drift" ]; }; then
   if [ "$wall_drift" -eq 1 ]; then
     echo "dots-sync: re-pinning wallpaper $wallpaper (no theme set)"
     if ! omarchy theme bg set "$wall_file"; then
@@ -285,6 +292,13 @@ if [ "$file_drift" -eq 0 ] && [ ${#localedits[@]} -eq 0 ] && [ ${#bothchanged[@]
     # Hyprland reloads on save; reload anyway so configerrors is current.
     if [ -n "${HYPRLAND_INSTANCE_SIGNATURE:-}" ] && command -v hyprctl >/dev/null; then
       hyprctl reload >/dev/null || echo "dots-sync: hyprctl reload failed" >&2
+    fi
+  fi
+  if [ -n "$region_drift" ]; then
+    echo "dots-sync: pinning region formats $(dots_json_get region_formats)"
+    if ! dots_pin_region_formats; then
+      echo "dots-sync: region formats pin failed" >&2
+      exit 4
     fi
   fi
   exit 0

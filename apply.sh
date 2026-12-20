@@ -18,6 +18,8 @@ DOTS_ROOT="$ROOT"
 # shellcheck disable=SC1091
 . "$ROOT/omarchy/monitor-mode.sh"
 # shellcheck disable=SC1091
+. "$ROOT/omarchy/region-formats.sh"
+# shellcheck disable=SC1091
 . "$ROOT/omarchy/default-agent.sh"
 DRY_RUN=0
 SKIP_THEME=0
@@ -63,6 +65,7 @@ for req in \
   "$ROOT/omarchy/opencode-theme.sh" \
   "$ROOT/omarchy/opencode-service.sh" \
   "$ROOT/omarchy/monitor-mode.sh" \
+  "$ROOT/omarchy/region-formats.sh" \
   "$ROOT/omarchy/default-agent.sh" \
   "$ROOT/local-bin/omarchy-launch-screensaver" \
   "$ROOT/source.json"
@@ -99,6 +102,7 @@ THEME_SLUG="$(dots_theme_slug "$THEME")"
 WALLPAPER_FILE="$(dots_resolve_wallpaper "$WALLPAPER" "$THEME_SLUG" || true)"
 OC_THEME="$(dots_json_get opencode_theme)"
 MONITOR_MODE="$(dots_json_get monitor_mode)"
+REGION_FORMATS="$(dots_json_get region_formats)"
 [ -n "$THEME" ] || die "source.json has no theme"
 [ -n "$OC_THEME" ] || die "source.json has no opencode_theme"
 [ -f "$ROOT/opencode/themes/${OC_THEME}.json" ] || die "pack incomplete: missing opencode/themes/${OC_THEME}.json"
@@ -180,6 +184,13 @@ plan() {
   log "  opencode theme ${OC_THEME} -> ~/.config/opencode/themes/${OC_THEME}.json"
   log "  pin that name in cli.json and tui.json; other OpenCode keys stay"
   log "  pin OpenCode shared service disabled; service.json stays on the machine"
+  if [[ -n $REGION_FORMATS ]]; then
+    region_drift="$(dots_region_formats_drift)"
+    log "  pin region formats $REGION_FORMATS (omarchy region formats); timezone stays on this machine"
+    log "    now: ${region_drift:-already $REGION_FORMATS}"
+  else
+    log "  region formats: no region_formats in source.json"
+  fi
   log "  plugin check: note-only if a listed plugin is missing (never auto-install)"
   log "  hyprctl reload + configerrors (if Hyprland is running)"
 }
@@ -220,6 +231,7 @@ backup_if_exists "$HOME_CONFIG/opencode/cli.json" "opencode/cli.json"
 backup_if_exists "$HOME_CONFIG/opencode/tui.json" "opencode/tui.json"
 dots_pin_opencode_theme "$OC_THEME" || warn "OpenCode theme pin failed"
 dots_pin_opencode_service || warn "OpenCode service pin failed"
+dots_pin_region_formats || warn "region formats pin failed"
 
 # Plugins: info only. The pack never installs, enables, or removes plugins
 # (hard rule). source.json lists which plugins belong on this setup; apply

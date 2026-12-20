@@ -1,5 +1,15 @@
 # Decisions & Rationale (ADRs)
 
+## 2026-12-20 Date and time formats are English (Denmark)
+
+**Policy:** region_formats=en-DK
+
+- The user set Setup > Region > Formats to English (Denmark). That is `en_DK.UTF-8` for `LC_TIME`, `LC_NUMERIC`, `LC_MONETARY`, `LC_MEASUREMENT`, and `LC_PAPER`. Dates are `YYYY-MM-DD`, the clock is 24-hour, and the decimal mark is a comma. `LANG` stays `en_US.UTF-8`, so the interface stays English.
+- Omarchy writes `~/.config/uwsm/env.d/51-omarchy-region`. `source.json` `region_formats` is `en-DK`. `omarchy/region-formats.sh` is the pin. Apply runs it. Login sync treats a mismatch as pin-only drift and does not run a full apply. The pin calls `omarchy region formats en-DK`, which generates the locale through the passwordless helper before it writes the file. A match does nothing, so login does not restart the shell.
+- The bar clock was already `dddd HH:mm` in the packed `shell.json`. This change does not edit that format string.
+- Timezone stays on the machine. This box is `Asia/Baghdad`. English (Denmark) is how values are written, not where the clock sits.
+- Rejected: copying `51-omarchy-region` as a pack file (the other machine may not have generated `en_DK.UTF-8` yet, and Omarchy refuses to point formats at a missing locale). Rejected: packing `Asia/Baghdad` or `Europe/Copenhagen` (one zone would be wrong on the other box). Rejected: a README step only (the other machine would keep US formats until someone read it).
+
 ## 2026-12-19 OpenCode's shared service stays off
 
 - Closing the OpenCode window should stop that run. OpenCode 2 keeps a shared `serve --service` after the window closes, and Vigil then lists OpenCode as open.

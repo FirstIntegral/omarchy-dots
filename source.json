@@ -10,6 +10,7 @@
   "default_agent": "claude",
   "opencode_theme": "system-glass",
   "monitor_mode": "highrr",
+  "region_formats": "en-DK",
   "pack_repo": "git@github.com:FirstIntegral/omarchy-dots.git",
   "plugins": [
     { "id": "brwsk.vigil", "url": "git@github.com:FirstIntegral/Vigil.git" }

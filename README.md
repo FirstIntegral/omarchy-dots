@@ -67,7 +67,7 @@ It fetches `origin/main` (validated remote, BatchMode, ff-only), pulls if behind
 
 The default agent (`omarchy/defaults/agent`) counts only where that agent is installed (`omarchy-default-agent --installed`). Elsewhere apply and sync print a note, leave `~/.config/omarchy/defaults/agent` as it is, and do not call it drift. Once the agent is installed, the next login sets it.
 
-Wallpaper-only drift does **not** run apply (that would theme-set); it re-pins with `omarchy theme bg set`. The OpenCode theme name, the OpenCode shared-service flag, and the catch-all monitor mode are pins too: sync fixes them without apply. A monitor pin first copies `monitors.lua` to `~/.config/omarchy-dots-backup.<timestamp>/hypr/`. A live file that also differs does not take that shortcut. The pack repo itself is never pulled over local commits, a dirty tree, or a divergence.
+Wallpaper-only drift does **not** run apply (that would theme-set); it re-pins with `omarchy theme bg set`. The OpenCode theme name, the OpenCode shared-service flag, the catch-all monitor mode, and region formats are pins too: sync fixes them without apply. A monitor pin first copies `monitors.lua` to `~/.config/omarchy-dots-backup.<timestamp>/hypr/`. A live file that also differs does not take that shortcut. The pack repo itself is never pulled over local commits, a dirty tree, or a divergence.
 
 Login also runs `repin-wallpaper` from `post-boot` (about two seconds after Hyprland starts) and again after every `theme set` of the packed theme. That re-pin does not need GitHub. It no-ops when the pinned file cannot be resolved, and when the live background already has that filename.
 
@@ -100,6 +100,8 @@ Also: the theme and font named in `source.json` (currently **Starship** + JetBra
 
 OpenCode's shared background service is pinned off. Apply and sync run `opencode service set disabled true` when `opencode` is installed and that flag is not already true. Closing the window then stops that run. `opencode pair` needs the shared service, so pairing stays off. A machine without `opencode` skips the pin. `service.json` is not a pack file.
 
+Date and time formats are pinned to English (Denmark) (`source.json` `region_formats`, currently `en-DK`). Apply and sync run `omarchy region formats en-DK` when `~/.config/uwsm/env.d/51-omarchy-region` does not already export `en_DK.UTF-8` for time, numbers, money, measurement, and paper. That is `YYYY-MM-DD`, a 24-hour clock, and a decimal comma. The display language stays whatever `omarchy language` set (`LANG`). The timezone stays on the machine. A match does nothing. The first apply on a machine without `en_DK.UTF-8` generates it through Omarchy's passwordless locale helper. Apps already open keep their old formats until they restart. The bar clock string in `shell.json` is separate and was already `dddd HH:mm`.
+
 OpenCode's glass theme **is** in this pack (`opencode_theme`, currently `system-glass`). Apply copies that JSON and sets `cli.json` `theme.name` plus `tui.json` `theme` to the same name. It does not rewrite the rest of either file. The JSON is a snapshot of the `#070B14` terminal glass: main background stays clear, and the raised fills (`background.raised.base` / `.high`) are the same navies at alpha `0` (`#111b3200` / `#16234100`). A nonzero alpha is flattened onto `#070B14` before the cell is drawn, so it still reads as solid navy and hides the wallpaper. `raised.max` stays opaque. It does not follow a later terminal palette change. Regenerate it when that background changes. Restart OpenCode to see it. `omarchy theme install` is the wrong install: a clone keeps `.git`, and Omarchy then drops the theme's `hyprland.lua` and terminal configs. Copy the checkout into `~/.config/omarchy/themes/starship` without `.git`. Apply does that copy when the checkout exists and the theme directory does not.
 
 The resolver tries, in order: the installed theme's `backgrounds/`, `~/Projects/starship-theme/backgrounds/`, the stock theme's `backgrounds/`, then `~/Projects/omarchy-wallpapers/backgrounds/`. A theme-owned photo is already in the picker, so the hook does not add a second symlink. A catalog hit still leaves one symlink under `~/.config/omarchy/backgrounds/<slug>/` and removes the other catalog links. The live selection is the same filename, including Omarchy's staged copy under `~/.local/state/omarchy/current/theme/`. On a machine where none of those paths have the file, apply and sync skip the pin with a note.
@@ -118,6 +120,7 @@ documentation, not pack content.
 ## What stays out
 
 - `hypr/monitors.lua` — per machine (only the catch-all `mode` is pinned)
+- Timezone — per machine. English (Denmark) is the format pin, not the zone.
 - `~/.config/omarchy/plugins/` — Vigil, tray, anything else
 - agentic-OpenTabletDriver — fork daemon, settings in `~/.config/OpenTabletDriver/`, systemd drop-in on the `opentabletdriver` user unit. Do not install stock OpenTabletDriver.
 - Chromium profiles, tokens, fcitx (the one Chromium file in the pack is `chromium-flags.conf`)
