@@ -12,7 +12,8 @@
 #   3. drift-check pack files vs ~/.config targets
 #   4. drift → ./apply.sh (hypr + theme/font + default wallpaper + OpenCode glass theme)
 #      A pin-only drift (wallpaper, OpenCode theme name, OpenCode shared
-#      service, monitor mode, region formats) is fixed without apply.
+#      service, monitor mode, region formats, power profiles) is fixed
+#      without apply.
 #
 # Does not touch plugins or agentic-OpenTabletDriver.
 #
@@ -38,6 +39,8 @@ DOTS_ROOT="$ROOT"
 . "$ROOT/omarchy/monitor-mode.sh"
 # shellcheck disable=SC1091
 . "$ROOT/omarchy/region-formats.sh"
+# shellcheck disable=SC1091
+. "$ROOT/omarchy/power-profiles.sh"
 # shellcheck disable=SC1091
 . "$ROOT/omarchy/default-agent.sh"
 REMOTE_HTTPS="https://github.com/FirstIntegral/omarchy-dots.git"
@@ -222,12 +225,17 @@ fi
 # `omarchy region formats`, which generates the locale first.
 region_drift="$(dots_region_formats_drift)"
 
+# Saved power profile per power source. Machine state, not a pack file: the
+# pin calls Omarchy's own command, and skips what this machine does not have.
+power_drift="$(dots_power_profiles_drift)"
+
 file_drift=0
 { [ ${#missing[@]} -gt 0 ] || [ ${#incoming[@]} -gt 0 ]; } && file_drift=1
 
 if [ "$file_drift" -eq 0 ] && [ ${#localedits[@]} -eq 0 ] && [ ${#bothchanged[@]} -eq 0 ] \
    && [ -z "$theme_drift" ] && [ "$wall_drift" -eq 0 ] && [ -z "$oc_theme_drift" ] \
-   && [ -z "$oc_service_drift" ] && [ -z "$mon_drift" ] && [ -z "$region_drift" ]; then
+   && [ -z "$oc_service_drift" ] && [ -z "$mon_drift" ] && [ -z "$region_drift" ] \
+   && [ -z "$power_drift" ]; then
   echo "dots-sync: config in sync with origin/$BRANCH"
   exit 0
 fi
@@ -243,6 +251,7 @@ echo "dots-sync: drift detected:"
 [ -n "$oc_service_drift" ] && echo "  - opencode service ($oc_service_drift)"
 [ -n "$mon_drift" ] && echo "  - monitor mode ($mon_drift)"
 [ -n "$region_drift" ] && echo "  - region formats ($region_drift)"
+[ -n "$power_drift" ] && echo "  - power profiles ($power_drift)"
 
 # The pack is what every machine should match. A live file that drifted
 # (edited here, or moved on both sides) is replaced by apply.sh, which
@@ -252,13 +261,14 @@ if [ ${#localedits[@]} -gt 0 ] || [ ${#bothchanged[@]} -gt 0 ]; then
   echo "dots-sync: pack wins — live files that differ will be replaced"
 fi
 
-# Wallpaper, the OpenCode theme name, the shared-service flag, the
-# monitor mode, and region formats are pins, not whole-file copies.
+# Wallpaper, the OpenCode theme name, the shared-service flag, the monitor
+# mode, region formats, and power profiles are pins, not whole-file copies.
 # Fix them without apply — `omarchy theme set` rotates the background even
 # when the theme name is already correct.
 if [ "$file_drift" -eq 0 ] && [ ${#localedits[@]} -eq 0 ] && [ ${#bothchanged[@]} -eq 0 ] \
    && [ -z "$theme_drift" ] \
-   && { [ "$wall_drift" -eq 1 ] || [ -n "$oc_theme_drift" ] || [ -n "$oc_service_drift" ] || [ -n "$mon_drift" ] || [ -n "$region_drift" ]; }; then
+   && { [ "$wall_drift" -eq 1 ] || [ -n "$oc_theme_drift" ] || [ -n "$oc_service_drift" ] || [ -n "$mon_drift" ] || [ -n "$region_drift" ] \
+        || [ -n "$power_drift" ]; }; then
   if [ "$wall_drift" -eq 1 ]; then
     echo "dots-sync: re-pinning wallpaper $wallpaper (no theme set)"
     if ! omarchy theme bg set "$wall_file"; then
@@ -298,6 +308,13 @@ if [ "$file_drift" -eq 0 ] && [ ${#localedits[@]} -eq 0 ] && [ ${#bothchanged[@]
     echo "dots-sync: pinning region formats $(dots_json_get region_formats)"
     if ! dots_pin_region_formats; then
       echo "dots-sync: region formats pin failed" >&2
+      exit 4
+    fi
+  fi
+  if [ -n "$power_drift" ]; then
+    echo "dots-sync: pinning power profiles"
+    if ! dots_pin_power_profiles; then
+      echo "dots-sync: power profile pin failed" >&2
       exit 4
     fi
   fi

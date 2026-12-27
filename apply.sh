@@ -20,6 +20,8 @@ DOTS_ROOT="$ROOT"
 # shellcheck disable=SC1091
 . "$ROOT/omarchy/region-formats.sh"
 # shellcheck disable=SC1091
+. "$ROOT/omarchy/power-profiles.sh"
+# shellcheck disable=SC1091
 . "$ROOT/omarchy/default-agent.sh"
 DRY_RUN=0
 SKIP_THEME=0
@@ -66,6 +68,7 @@ for req in \
   "$ROOT/omarchy/opencode-service.sh" \
   "$ROOT/omarchy/monitor-mode.sh" \
   "$ROOT/omarchy/region-formats.sh" \
+  "$ROOT/omarchy/power-profiles.sh" \
   "$ROOT/omarchy/default-agent.sh" \
   "$ROOT/local-bin/omarchy-launch-screensaver" \
   "$ROOT/source.json"
@@ -191,6 +194,16 @@ plan() {
   else
     log "  region formats: no region_formats in source.json"
   fi
+  log "  pin power profiles (omarchy powerprofiles set), only what this machine has:"
+  while read -r power_source power_want power_state; do
+    if [[ $power_state == offered ]]; then
+      log "    $power_source -> $power_want"
+    else
+      log "    $power_source -> $power_want is not offered here, skipped"
+    fi
+  done < <(dots_power_wanted)
+  power_drift="$(dots_power_profiles_drift)"
+  log "    now: ${power_drift:-nothing to change}"
   log "  plugin check: note-only if a listed plugin is missing (never auto-install)"
   log "  hyprctl reload + configerrors (if Hyprland is running)"
 }
@@ -232,6 +245,7 @@ backup_if_exists "$HOME_CONFIG/opencode/tui.json" "opencode/tui.json"
 dots_pin_opencode_theme "$OC_THEME" || warn "OpenCode theme pin failed"
 dots_pin_opencode_service || warn "OpenCode service pin failed"
 dots_pin_region_formats || warn "region formats pin failed"
+dots_pin_power_profiles || warn "power profile pin failed"
 
 # Plugins: info only. The pack never installs, enables, or removes plugins
 # (hard rule). source.json lists which plugins belong on this setup; apply

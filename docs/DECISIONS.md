@@ -1,5 +1,19 @@
 # Decisions & Rationale (ADRs)
 
+## 2026-12-27 Performance when plugged in, balanced on battery
+
+**Policy:** power_profile_ac=performance
+**Policy:** power_profile_battery=balanced
+
+- This laptop ran `performance` on battery. The cause was one saved file, `~/.local/state/omarchy/powerprofiles/battery`, set to `performance` on 2026-08-29. Omarchy remembers one profile per power source, and a saved one beats its own default.
+- Omarchy already does the switching. Its shell runs `omarchy-powerprofiles-set` when UPower's `OnBattery` changes, and autostart runs it at login. Only the two saved values were missing from the pack.
+- `source.json` `power_profile_ac` and `power_profile_battery` hold the values. `omarchy/power-profiles.sh` is the pin. Apply runs it. Login sync treats a mismatch as pin-only drift and does not run a full apply.
+- The pin calls `omarchy-powerprofiles-set <source> <profile>`. That command also switches the live profile, whichever source it is given. So the pin ends with `autodetect`, which puts back the profile for the source in use.
+- Desktop: `omarchy-battery-present` fails, so only `ac` is pinned. UPower reports `OnBattery` false there, so the machine stays on `performance`. Peripheral batteries (scope `Device`) do not count. A desktop on a UPS during an outage uses Omarchy's battery default, `balanced`.
+- Other hardware: a profile that `omarchy-powerprofiles-list` does not offer is skipped with a note and is not drift. Without that guard, a machine with no `performance` profile would fail the pin at every login. No daemon means nothing is offered, so nothing is pinned.
+- Cost: a profile picked in the power panel lasts until the next login. The pack wins, as for every other pin.
+- Rejected: a udev rule or a systemd unit (needs root, and Omarchy migration `1788102906` removed its own power-profile rule as a security hole). Rejected: copying the two state files as pack files (a desktop would get a battery file, and the live profile would not change until the next plug event). Rejected: deleting the saved `battery` file by hand (the other machine would keep whatever it saved).
+
 ## 2026-12-20 Date and time formats are English (Denmark)
 
 **Policy:** region_formats=en-DK
