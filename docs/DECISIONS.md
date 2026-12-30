@@ -1,5 +1,12 @@
 # Decisions & Rationale (ADRs)
 
+## 2026-12-30 Matrix screensaver was bypassed in login shells
+
+- The idle service runs `bash -lc '... || omarchy-launch-screensaver'` (`/usr/share/omarchy/shell/plugins/services/idle/Service.qml`). The login shell re-sources `/usr/share/omarchy/default/bash/env-bootstrap`, which filters `$HOME/.local/bin` out of its old spot and re-inserts it before the system dirs. `/usr/share/omarchy/bin` (added by `default/hypr/envs.lua`) is kept where it sits, so it stays ahead of `~/.local/bin`. `bash -lc` on this box resolved `/usr/share/omarchy/bin/omarchy-launch-screensaver` (the stock random-effect launcher), not the packed matrix shadow in `~/.local/bin`.
+- The idle log shows a cycle at 18:25:29 that ran that command. The 2026-12-07 shadow still wins for processes that inherit Hyprland's PATH directly (same session, non-login shells), but not for the idle service or any other login shell.
+- Pack `hypr/hyprland.lua` now sets PATH with `~/.local/bin` first and removes `/usr/share/omarchy/bin` when `OMARCHY_PATH` is `/usr/share/omarchy`. Every entry in `/usr/share/omarchy/bin` is a symlink to `/usr/bin`, so no command is lost. `env-bootstrap` then places `~/.local/bin` before `/usr/bin`, and login shells resolve the shadow. Older shells keep the path they started with, so the idle service picks this up on the next login (or shell restart).
+- Rejected: editing `env-bootstrap` or the idle `Service.qml` (package-owned; wiped by updates). Rejected: fixing only `~/.bashrc` (the pack does not own shell init, and login and non-login shells would diverge). Rejected: a wrapper in `~/.local/state/omarchy/agent-accounts/bin` (machine state, not config). Rejected: leaving PATH alone (login shells keep launching stock).
+
 ## 2026-12-27 Performance when plugged in, balanced on battery
 
 **Policy:** power_profile_ac=performance
@@ -296,6 +303,7 @@
 ## 2026-12-07 Matrix screensaver returns on 4.6; idle moves to 15 minutes
 - Omarchy 4.6 replaced the terminal-based screensaver with the native Wayland binary (`omarchy-screensaver`). The old pack shipped `local-bin/omarchy-screensaver`, a ttfx wrapper that ran the matrix effect in fullscreen terminals; 4.6's idle service now calls `omarchy-launch-screensaver` instead, so the wrapper went dead and the stock random effect played.
 - The pack now ships `local-bin/omarchy-launch-screensaver`, a shadow that execs the stock launcher with a trailing `--effect matrix`. PATH puts `~/.local/bin` first, so both the idle service and the System > Screensaver menu get it. The native parser lets the last `--effect` win, so callers passing their own `--effect` or `--random-effect` still get matrix. The same ttfx matrix effect draws the same `~/.config/omarchy/branding/screensaver.txt`, so the look matches the pre-4.6 one.
+- Corrected 2026-12-30: login shells rebuilt PATH and kept `/usr/share/omarchy/bin` ahead of `~/.local/bin`; the idle service used the stock launcher. See the 2026-12-30 entry.
 - `omarchy/shell.json` `idle.screensaver` moved 600 → 900 (15 minutes). `idle.lock` stays 31536000 (effectively never).
 - `source.json` `omarchy_version` moved 4.0.2-1 → 4.6.0-1: the shadow depends on the 4.6 native launcher, and apply's mismatch warning no longer fires on this box.
 - The old `local-bin/omarchy-screensaver` is gone from the pack and from `~/.local/bin`; nothing in 4.6 calls that name.

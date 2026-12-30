@@ -13,9 +13,28 @@ dofile((os.getenv("OMARCHY_PATH") or "/usr/share/omarchy") .. "/default/hypr/boo
 -- Load Omarchy defaults.
 require("default.hypr.omarchy")
 
--- User override: put ~/.local/bin before the Omarchy bin dir so local
--- copies of omarchy commands (e.g. omarchy-launch-screensaver) win.
-hl.env("PATH", os.getenv("HOME") .. "/.local/bin:" .. (os.getenv("PATH") or ""))
+-- User override: keep ~/.local/bin ahead of Omarchy's bin dir so local copies
+-- of omarchy commands (e.g. omarchy-launch-screensaver) win, including in
+-- login shells. The idle service runs `bash -lc`, and env-bootstrap filters
+-- ~/.local/bin out then re-inserts it before the system dirs, leaving an
+-- inherited /usr/share/omarchy/bin ahead of it. On a package install that
+-- dir is only symlinks into /usr/bin, so drop it from PATH.
+local function local_first_path()
+  local local_bin = (os.getenv("HOME") or "") .. "/.local/bin"
+  local omarchy_path = (os.getenv("OMARCHY_PATH") or "/usr/share/omarchy"):gsub("/+$", "")
+  local drop_omarchy_bin = omarchy_path == "/usr/share/omarchy"
+  local omarchy_bin = omarchy_path .. "/bin"
+  local dirs = { local_bin }
+  local seen = { [local_bin] = true }
+  for dir in (os.getenv("PATH") or ""):gmatch("[^:]+") do
+    if not seen[dir] and not (drop_omarchy_bin and dir == omarchy_bin) then
+      seen[dir] = true
+      dirs[#dirs + 1] = dir
+    end
+  end
+  return table.concat(dirs, ":")
+end
+hl.env("PATH", local_first_path())
 
 -- Put your personal overrides in these files. They're loaded after Omarchy's
 -- defaults so package updates can improve the defaults without rewriting your

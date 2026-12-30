@@ -86,7 +86,7 @@ Exit codes: `0` in sync / applied · `1` fetch failed · `2` local commits ahead
 | Pack path | Lands at |
 |-----------|----------|
 | `hypr/bindings.lua` | `~/.config/hypr/bindings.lua` (SUPER+L lock, SUPER+F files, SUPER+S screenshot, SUPER+T terminal, Ctrl+C/Ctrl+V terminal-aware copy/paste) |
-| `hypr/hyprland.lua` | `~/.config/hypr/hyprland.lua` (prepends `~/.local/bin` to PATH; workspaces tile (dwindle) by default; `pcall` loads `hypr.phone` when that file exists) |
+| `hypr/hyprland.lua` | `~/.config/hypr/hyprland.lua` (puts `~/.local/bin` first in PATH and drops `/usr/share/omarchy/bin` so local shadows win in login shells too; workspaces tile (dwindle) by default; `pcall` loads `hypr.phone` when that file exists) |
 | `hypr/input.lua` | `~/.config/hypr/input.lua` (pointer sensitivity; Hyprland ignores the G930L kernel HID so agentic-OpenTabletDriver can own the pen) |
 | `chromium/chromium-flags.conf` | `~/.config/chromium-flags.conf` (pins `--password-store=basic` and `--no-default-browser-check`) |
 | `omarchy/defaults/agent` | `~/.config/omarchy/defaults/agent` (`claude`; only where Claude Code is installed, otherwise the machine keeps its own agent) |
